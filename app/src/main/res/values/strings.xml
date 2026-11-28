@@ -1067,4 +1067,33 @@
     <string name="monitor_ver_alerta">Ver</string>
     <string name="monitor_llanta_en_alerta">%1$s en alerta</string>
     <string name="monitor_alerta_fuera_de_vista">Hay una alerta fuera de la vista</string>
+
+    <!-- Registro de llantas: formulario en pantalla propia -->
+    <string name="rl_seccion_producto">Producto</string>
+    <string name="rl_seccion_adquisicion">Adquisición</string>
+    <string name="rl_seccion_identificacion">Identificación</string>
+    <string name="rl_producto">Producto</string>
+    <string name="rl_seleccionar_producto">Selecciona un producto</string>
+    <string name="rl_buscar_producto">Buscar producto</string>
+    <string name="rl_profundidad_producto">Profundidad: %1$d mm</string>
+    <string name="rl_sin_resultados_producto">Ningún producto coincide con «%1$s»</string>
+    <string name="rl_sin_productos">Aún no hay productos registrados. Crea uno para poder registrar llantas.</string>
+    <string name="rl_crear_producto">Crear producto</string>
+    <string name="rl_guardar_llanta">Guardar llanta</string>
+    <string name="rl_campo_obligatorio">Campo obligatorio</string>
+    <string name="rl_mayor_a_cero">Debe ser mayor a 0</string>
+    <string name="rl_maximo_caracteres">Máximo %1$d caracteres</string>
+    <string name="rl_campos_incompletos">Revisa los campos marcados</string>
+    <string name="rl_error_guardar">No se pudo guardar la llanta. Intenta de nuevo.</string>
+    <string name="rl_error_cargar_formulario">No se pudo cargar la información de la llanta.</string>
+    <string name="rl_descartar_titulo">¿Descartar cambios?</string>
+    <string name="rl_descartar_mensaje">Se perderá la información capturada.</string>
+    <string name="rl_descartar">Descartar</string>
+    <string name="rl_seguir_editando">Seguir editando</string>
+    <string name="rl_llanta_guardada">Llanta guardada</string>
+    <string name="rl_error_cargar_lista">No se pudieron cargar las llantas.</string>
+    <string name="rl_lista_vacia">Aún no hay llantas registradas</string>
+    <string name="rl_registrar_llanta">Registrar llanta</string>
+    <string name="rl_sin_resultados">Sin resultados para «%1$s»</string>
+    <string name="rl_buscar_llantas">Buscar marca, modelo o medida</string>
 </resources>

@@ -1078,4 +1078,33 @@
     <string name="monitor_ver_alerta">View</string>
     <string name="monitor_llanta_en_alerta">%1$s in alert</string>
     <string name="monitor_alerta_fuera_de_vista">There is an alert out of view</string>
+
+    <!-- Tire registration: full-screen form -->
+    <string name="rl_seccion_producto">Product</string>
+    <string name="rl_seccion_adquisicion">Acquisition</string>
+    <string name="rl_seccion_identificacion">Identification</string>
+    <string name="rl_producto">Product</string>
+    <string name="rl_seleccionar_producto">Select a product</string>
+    <string name="rl_buscar_producto">Search product</string>
+    <string name="rl_profundidad_producto">Tread depth: %1$d mm</string>
+    <string name="rl_sin_resultados_producto">No product matches “%1$s”</string>
+    <string name="rl_sin_productos">There are no products yet. Create one to register tires.</string>
+    <string name="rl_crear_producto">Create product</string>
+    <string name="rl_guardar_llanta">Save tire</string>
+    <string name="rl_campo_obligatorio">Required field</string>
+    <string name="rl_mayor_a_cero">Must be greater than 0</string>
+    <string name="rl_maximo_caracteres">Maximum %1$d characters</string>
+    <string name="rl_campos_incompletos">Check the highlighted fields</string>
+    <string name="rl_error_guardar">The tire could not be saved. Try again.</string>
+    <string name="rl_error_cargar_formulario">The tire information could not be loaded.</string>
+    <string name="rl_descartar_titulo">Discard changes?</string>
+    <string name="rl_descartar_mensaje">The information you entered will be lost.</string>
+    <string name="rl_descartar">Discard</string>
+    <string name="rl_seguir_editando">Keep editing</string>
+    <string name="rl_llanta_guardada">Tire saved</string>
+    <string name="rl_error_cargar_lista">The tires could not be loaded.</string>
+    <string name="rl_lista_vacia">No tires registered yet</string>
+    <string name="rl_registrar_llanta">Register tire</string>
+    <string name="rl_sin_resultados">No results for “%1$s”</string>
+    <string name="rl_buscar_llantas">Search brand, model or size</string>
 </resources>
