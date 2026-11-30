@@ -2,7 +2,6 @@ package com.rfz.appflotal.presentation.ui.monitor.screen
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,13 +23,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.rfz.appflotal.R
 import com.rfz.appflotal.core.util.Commons.hasLinkedMonitor
-import com.rfz.appflotal.data.NetworkStatus
 import com.rfz.appflotal.data.network.service.ApiResult
 import com.rfz.appflotal.data.repository.UnidadPresion
 import com.rfz.appflotal.data.repository.UnidadTemperatura
@@ -59,7 +56,6 @@ fun MonitorScreenContent(
     positionsUiState: ApiResult<List<ListOfTireData>?>,
     monitorTireUiState: ApiResult<List<ListOfTireData>?>,
     tireUiState: TireUiState,
-    wifiStatus: NetworkStatus,
     paymentPlan: PaymentPlanType,
     navigateUp: () -> Unit,
     showBackButton: Boolean = true,
@@ -81,7 +77,6 @@ fun MonitorScreenContent(
     onVerSincronizacion: () -> Unit = {},
     onVerAlerta: () -> Unit = {},
 ) {
-    val context = LocalContext.current
     var selectedOption by rememberSaveable { mutableStateOf(MonitorScreenViews.DIAGRAMA) }
 
     if (!monitorUiState.showView) {
@@ -97,14 +92,8 @@ fun MonitorScreenContent(
             Scaffold(
                 topBar = {
                     if (paymentPlan == PaymentPlanType.Complete) MonitorTopBar(
-                        showDialog = {
-                            if (wifiStatus == NetworkStatus.Connected) onShowMonitorDialog(true)
-                            else Toast.makeText(
-                                context,
-                                R.string.error_conexion_internet,
-                                Toast.LENGTH_LONG
-                            ).show()
-                        },
+                        // Siempre abre: sin conexión el diálogo queda en solo lectura.
+                        showDialog = { onShowMonitorDialog(true) },
                         showNavigationButton = showBackButton,
                         monitorMac = monitorUiState.monitorMac,
                         signalQuality = monitorUiState.signalIntensity.first,
@@ -278,6 +267,7 @@ fun ShowMonitorRegisterDialogContent(
         mountAllTires = mountAllTires,
         isFirstConfiguration = isFirstConfiguration,
         savedConfiguration = monitorConfigUiState.savedConfiguration,
+        enLinea = monitorConfigUiState.enLinea,
         onScan = onScan,
         configurations = configurations,
         onCloseButton = onDialogCancel,
@@ -417,7 +407,6 @@ fun MonitorScreenPreview() {
             positionsUiState = ApiResult.Success(mockSensorData),
             monitorTireUiState = ApiResult.Success(emptyList()),
             tireUiState = tireUiState,
-            wifiStatus = NetworkStatus.Connected,
             paymentPlan = PaymentPlanType.Complete,
             navigateUp = {},
             onInspectClick = { _, _, _ -> },

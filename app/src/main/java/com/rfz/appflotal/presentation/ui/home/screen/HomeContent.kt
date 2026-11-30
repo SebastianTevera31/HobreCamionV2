@@ -68,7 +68,6 @@ fun HomeContent(
                 positionsUiState = positionUiState,
                 monitorTireUiState = monitorTireUiState,
                 tireUiState = tireUiState,
-                wifiStatus = wifiStatus,
                 paymentPlan = paymentPlan,
                 navigateUp = onBack,
                 onInspectClick = { tire, temperature, pressure ->

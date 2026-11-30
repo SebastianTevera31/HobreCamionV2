@@ -939,6 +939,7 @@
     <string name="srv_error_guardar">No se pudo guardar el servicio. Inténtalo de nuevo.</string>
     <string name="servicios">Servicios</string>
     <string name="configuracion_monitor">Sin configuración</string>
+    <string name="configuracion_monitor_sin_internet">Sin conexión. Puedes ver la configuración actual; para cambiarla conéctate a internet.</string>
 
     <!-- Selector de Mes y Año -->
     <string name="mes_y_ano">Mes y año</string>

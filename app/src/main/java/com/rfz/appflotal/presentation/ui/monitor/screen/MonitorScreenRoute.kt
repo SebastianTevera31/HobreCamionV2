@@ -38,7 +38,6 @@ fun MonitorScreen(
     val posiciones by posicionesViewModel.uiState.collectAsStateWithLifecycle()
     val monitorUiState by monitorViewModel.monitorUiState.collectAsState()
     val tireUiState by monitorViewModel.tireUiState.collectAsState()
-    val wifiStatus by monitorViewModel.wifiStatus.collectAsState()
 
     val context = LocalContext.current
     val buttonCancelText =
@@ -55,7 +54,6 @@ fun MonitorScreen(
         positionsUiState = posiciones.ultimas,
         monitorTireUiState = posiciones.historial,
         tireUiState = tireUiState,
-        wifiStatus = wifiStatus,
         paymentPlan = paymentPlan,
         navigateUp = navigateUp,
         showBackButton = showBackButton,

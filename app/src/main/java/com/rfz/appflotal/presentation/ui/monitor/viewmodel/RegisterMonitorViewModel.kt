@@ -9,14 +9,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rfz.appflotal.R
 import com.rfz.appflotal.core.util.Commons.getCurrentDate
+import com.rfz.appflotal.data.NetworkStatus
 import com.rfz.appflotal.data.network.service.ApiResult
 import com.rfz.appflotal.data.network.service.HombreCamionService
 import com.rfz.appflotal.domain.bluetooth.BluetoothUseCase
 import com.rfz.appflotal.domain.database.GetTasksUseCase
 import com.rfz.appflotal.domain.tpms.ApiTpmsUseCase
+import com.rfz.appflotal.domain.wifi.WifiUseCase
 import com.rfz.appflotal.presentation.ui.utils.asyncResponseHelper
 import com.rfz.appflotal.presentation.ui.utils.responseHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -38,6 +41,24 @@ data class ConfigurationItem(
 ) {
     /** Ruedas totales del diagrama; 0 si la descripción no trae número. */
     val maxTires: Int get() = Regex("\\d+").find(tireCount)?.value?.toIntOrNull() ?: 0
+
+    /** Armada con lo guardado en el teléfono; no tiene id del servidor y no se puede enviar. */
+    val esLocal: Boolean get() = id == ID_LOCAL
+
+    companion object {
+        private const val ID_LOCAL = -1
+
+        /** Convierte la base guardada en la BD ("BASE 10") para mostrarla sin el catálogo. */
+        fun desdeBaseLocal(baseGuardada: String): ConfigurationItem? {
+            val numero = baseGuardada.replace("BASE", "").trim()
+            if (numero.isEmpty()) return null
+            return ConfigurationItem(
+                id = ID_LOCAL,
+                rawDescription = numero,
+                tireCount = numero.takeIf { it.all(Char::isDigit) }.orEmpty()
+            )
+        }
+    }
 }
 
 data class MonitorConfigurationUiState(
@@ -45,14 +66,17 @@ data class MonitorConfigurationUiState(
     val configurationSelected: ConfigurationItem? = null,
     val isScanning: Boolean = false,
     /** Configuración que el monitor ya tiene guardada (null si aún no hay monitor). */
-    val savedConfiguration: ConfigurationItem? = null
+    val savedConfiguration: ConfigurationItem? = null,
+    /** Sin conexión el diálogo solo muestra la configuración; guardarla requiere el servidor. */
+    val enLinea: Boolean = true
 )
 
 @HiltViewModel
 class RegisterMonitorViewModel @Inject constructor(
     private val apiTpmsUseCase: ApiTpmsUseCase,
     private val getTasksUseCase: GetTasksUseCase,
-    private val bluetoothUseCase: BluetoothUseCase
+    private val bluetoothUseCase: BluetoothUseCase,
+    private val wifiUseCase: WifiUseCase
 ) : ViewModel() {
 
     private var _configurationsList =
@@ -65,12 +89,30 @@ class RegisterMonitorViewModel @Inject constructor(
     private var _monitorConfigUiState = MutableStateFlow(MonitorConfigurationUiState())
     val monitorConfigUiState = _monitorConfigUiState.asStateFlow()
 
+    // Solo se reintenta el catálogo si ya se pidió: no se descarga si nunca se abrió el diálogo.
+    private var catalogoSolicitado = false
+    private var cargaCatalogo: Job? = null
+    private var cargaConfiguracion: Job? = null
+
+    init {
+        viewModelScope.launch {
+            wifiUseCase().collect { estado ->
+                val enLinea = estado == NetworkStatus.Connected
+                _monitorConfigUiState.update { it.copy(enLinea = enLinea) }
+                // Sin red el catálogo falla; al volver se pide de nuevo para habilitar el cambio.
+                if (enLinea && catalogoSolicitado) loadConfigurationsIfEmpty()
+            }
+        }
+    }
+
     fun loadConfigurationsIfEmpty() {
+        catalogoSolicitado = true
         if (_configurationsList.value.isEmpty()) loadConfigurations()
     }
 
     private fun loadConfigurations() {
-        viewModelScope.launch {
+        if (cargaCatalogo?.isActive == true) return
+        cargaCatalogo = viewModelScope.launch {
             val response = apiTpmsUseCase.doGetConfigurations()
             responseHelper(response = response) { result ->
                 if (result != null) {
@@ -245,29 +287,35 @@ class RegisterMonitorViewModel @Inject constructor(
     }
 
     fun getMonitorConfiguration() {
-        viewModelScope.launch {
-            val result = getTasksUseCase().first { it.isNotEmpty() }
-            // El catálogo se descarga en paralelo al abrir el diálogo por primera vez: hay
-            // que esperarlo, o la búsqueda se hace contra una lista vacía y no preselecciona.
-            val configurations = configurationList.first { it.isNotEmpty() }
-            if (result.isNotEmpty()) {
-                val values = result[0]
-                val baseNum = values.baseConfiguration.replace("BASE", "").trim()
-                val configSelected = if (baseNum.isEmpty()) {
-                    null
-                } else {
-                    configurations.find { item ->
-                        item.tireCount == baseNum || item.rawDescription.contains(baseNum)
-                    }
-                }
+        cargaConfiguracion?.cancel()
+        cargaConfiguracion = viewModelScope.launch {
+            val values = getTasksUseCase().first { it.isNotEmpty() }[0]
+            // Primero lo guardado en el teléfono: sin red el catálogo no llega y el diálogo
+            // quedaría vacío.
+            val local = ConfigurationItem.desdeBaseLocal(values.baseConfiguration)
+            _monitorConfigUiState.update { currentUiState ->
+                currentUiState.copy(
+                    mac = values.monitorMac,
+                    configurationSelected = local,
+                    savedConfiguration = local
+                )
+            }
+            if (local == null) return@launch
 
-                _monitorConfigUiState.update { currentUiState ->
-                    currentUiState.copy(
-                        mac = values.monitorMac,
-                        configurationSelected = configSelected,
-                        savedConfiguration = configSelected
-                    )
-                }
+            // El catálogo puede seguir descargándose (o esperar a que vuelva la red): hay que
+            // esperarlo, o la búsqueda se hace contra una lista vacía y no preselecciona.
+            val baseNum = local.rawDescription
+            val configSelected = configurationList.first { it.isNotEmpty() }.find { item ->
+                item.tireCount == baseNum || item.rawDescription.contains(baseNum)
+            }
+
+            _monitorConfigUiState.update { currentUiState ->
+                currentUiState.copy(
+                    // Respeta lo que el usuario ya haya elegido mientras llegaba el catálogo.
+                    configurationSelected = currentUiState.configurationSelected
+                        ?.takeUnless { it.esLocal } ?: configSelected,
+                    savedConfiguration = configSelected
+                )
             }
         }
     }
@@ -277,7 +325,8 @@ class RegisterMonitorViewModel @Inject constructor(
     }
 
     fun clearMonitorConfiguration() {
-        _monitorConfigUiState.value = MonitorConfigurationUiState()
+        cargaConfiguracion?.cancel()
+        _monitorConfigUiState.update { MonitorConfigurationUiState(enLinea = it.enLinea) }
     }
 
     // suspend: el reinicio BLE lee la MAC de la BD, así que debe esperar a que se guarde.

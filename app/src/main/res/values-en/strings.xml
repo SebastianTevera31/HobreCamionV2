@@ -954,6 +954,7 @@
     <string name="srv_error_guardar">The service could not be saved. Please try again.</string>
     <string name="servicios">Services</string>
     <string name="configuracion_monitor">No configuration</string>
+    <string name="configuracion_monitor_sin_internet">No connection. You can view the current configuration; connect to the internet to change it.</string>
 
     <!-- Month and Year Selector -->
     <string name="mes_y_ano">Month and year</string>

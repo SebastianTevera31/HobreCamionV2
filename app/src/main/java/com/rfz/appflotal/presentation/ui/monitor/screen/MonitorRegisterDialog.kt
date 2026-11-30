@@ -1,21 +1,12 @@
 package com.rfz.appflotal.presentation.ui.monitor.screen
 
 import android.widget.Toast
-import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,9 +16,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,14 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -53,16 +35,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.Dialog
 import com.rfz.appflotal.R
 import com.rfz.appflotal.core.util.Commons.hasLinkedMonitor
 import com.rfz.appflotal.core.util.Commons.isValidMacAddress
 import com.rfz.appflotal.data.network.service.ApiResult
+import com.rfz.appflotal.presentation.commons.NoInternetCard
 import com.rfz.appflotal.presentation.theme.HombreCamionTheme
 import com.rfz.appflotal.presentation.theme.onPrimaryLight
-import com.rfz.appflotal.presentation.theme.primaryLight
-import com.rfz.appflotal.presentation.theme.secondaryLight
 import com.rfz.appflotal.presentation.theme.tertiaryLight
 import com.rfz.appflotal.presentation.ui.components.MacTextField
 import com.rfz.appflotal.presentation.ui.inicio.ui.PaymentPlanType
@@ -84,6 +64,8 @@ fun MonitorRegisterDialog(
     // El servidor solo monta llantas automáticamente al guardar la primera configuración.
     isFirstConfiguration: Boolean = true,
     savedConfiguration: ConfigurationItem? = null,
+    // Sin conexión el diálogo queda en solo lectura: muestra lo guardado pero no deja cambiarlo.
+    enLinea: Boolean = true,
     monitorSelected: ConfigurationItem? = null,
     macValue: String = "",
     closeText: String,
@@ -122,7 +104,11 @@ fun MonitorRegisterDialog(
     }
 
     val isMacAddressValid = remember(currentMacAddress) { isValidMacAddress(currentMacAddress) }
-    val canContinue = canChooseNoTpms && !hasTpms || !isScanning && isMacAddressValid
+    // Una configuración local no tiene id del servidor: hay que esperar al catálogo.
+    val puedeGuardar = enLinea && configurations.isNotEmpty() &&
+            configurationSelected?.esLocal != true
+    val canContinue =
+        puedeGuardar && (canChooseNoTpms && !hasTpms || !isScanning && isMacAddressValid)
 
     LaunchedEffect(registerMonitorStatus) {
         when (registerMonitorStatus) {
@@ -166,10 +152,17 @@ fun MonitorRegisterDialog(
                         textAlign = TextAlign.Center
                     )
 
+                    if (!enLinea) {
+                        NoInternetCard(
+                            message = stringResource(R.string.configuracion_monitor_sin_internet)
+                        )
+                    }
+
                     DropDownConfigurationMenu(
                         title = R.string.configuracion_monitor,
                         values = configurations,
-                        defaultOption = configurationSelected
+                        defaultOption = configurationSelected,
+                        habilitado = enLinea
                     ) {
                         configurationSelected = it
                         onMonitorConfiguration(it)
@@ -210,6 +203,7 @@ fun MonitorRegisterDialog(
                         ) {
                             Button(
                                 onClick = { hasTpms = true },
+                                enabled = enLinea,
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(
@@ -221,6 +215,7 @@ fun MonitorRegisterDialog(
 
                             Button(
                                 onClick = { hasTpms = false },
+                                enabled = enLinea,
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(
@@ -245,7 +240,7 @@ fun MonitorRegisterDialog(
                             colors = ButtonDefaults.buttonColors(tertiaryLight),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth(),
-                            enabled = !isScanning
+                            enabled = !isScanning && enLinea
                         ) {
                             Text(stringResource(R.string.escanear))
                         }
@@ -302,117 +297,6 @@ fun MonitorRegisterDialog(
     }
 }
 
-/** Aviso dentro del diálogo sobre qué pasará con las llantas al confirmar. */
-@Composable
-private fun ConfigurationNote(
-    text: String,
-    icon: ImageVector,
-    containerColor: Color,
-    contentColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(containerColor)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Top
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(20.dp)
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodySmall,
-            color = contentColor
-        )
-    }
-}
-
-@Composable
-fun DropDownConfigurationMenu(
-    @StringRes title: Int,
-    values: List<ConfigurationItem>,
-    modifier: Modifier = Modifier,
-    defaultOption: ConfigurationItem? = null,
-    selectedOption: (ConfigurationItem) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-    var parentSize by remember { mutableStateOf(Size.Zero) }
-    var selectedItem by remember(defaultOption) { mutableStateOf(defaultOption) }
-
-    val displayedText = if (selectedItem != null) {
-        if (selectedItem!!.tireCount.isNotEmpty()) {
-            stringResource(R.string.llantas_number, selectedItem!!.tireCount)
-        } else {
-            selectedItem!!.rawDescription
-        }
-    } else {
-        ""
-    }
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(60.dp)
-            .border(width = 1.dp, color = primaryLight, RoundedCornerShape(12.dp))
-            .clickable { expanded = true }
-            .onGloballyPositioned { coordinates ->
-                parentSize = coordinates.size.toSize()
-            }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(shape = RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = displayedText.ifEmpty { stringResource(title) },
-                color = secondaryLight,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                painter = painterResource(R.drawable.drop_down_arrow),
-                contentDescription = null,
-            )
-        }
-
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier
-                .width(with(LocalDensity.current) { parentSize.width.toDp() })
-        ) {
-            values.forEach { item ->
-                LocalizedApp {
-                    val itemText = if (item.tireCount.isNotEmpty()) {
-                        stringResource(R.string.llantas_number, item.tireCount)
-                    } else {
-                        item.rawDescription
-                    }
-                    DropdownMenuItem(
-                        text = { Text(text = itemText) },
-                        onClick = {
-                            selectedItem = item
-                            selectedOption(item)
-                            expanded = false
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
-
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun MonitorRegisterDialogPreview() {
@@ -454,6 +338,32 @@ fun MonitorRegisterDialogScanningPreview() {
             onSuccessRegister = {},
             paymentPlan = PaymentPlanType.Complete,
             showCloseButton = true,
+            closeText = "Cerrar",
+            onMonitorConfiguration = {},
+            onScan = {},
+            onError = {},
+            onCloseButton = {},
+            onContinueButton = { _, _, _ -> }
+        )
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun MonitorRegisterDialogSinConexionPreview() {
+    HombreCamionTheme {
+        MonitorRegisterDialog(
+            configurations = emptyList(),
+            isScanning = false,
+            registerMonitorStatus = ApiResult.Loading,
+            onSuccessRegister = {},
+            paymentPlan = PaymentPlanType.Complete,
+            showCloseButton = true,
+            isFirstConfiguration = false,
+            enLinea = false,
+            monitorSelected = ConfigurationItem.desdeBaseLocal("BASE 10"),
+            savedConfiguration = ConfigurationItem.desdeBaseLocal("BASE 10"),
+            macValue = "AA:BB:CC:DD:EE:FF",
             closeText = "Cerrar",
             onMonitorConfiguration = {},
             onScan = {},
