@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -123,133 +124,142 @@ fun MenuRendimientoScreen(
         }
     )
 
-    when (loadState) {
-        is LoadState.Loading -> {
-            LoadingDialog()
-        }
-
-        is LoadState.Success -> {
-            Scaffold(
-                modifier = modifier.fillMaxSize(),
-                topBar = {
-                    SimpleTopBar(
-                        title = stringResource(R.string.reporte_rendimiento),
-                        onBack = onBack,
-                        showBackButton = true,
-                        subTitle = ""
-                    )
-                },
-                bottomBar = {
-                    Surface(
-                        modifier = modifier
-                            .fillMaxWidth()
-                            .navigationBarsPadding(),
-                        tonalElevation = 2.dp
-                    ) {
-                        if (wheels.isNotEmpty()) {
-                            CompleteFormButton(
-                                text = stringResource(R.string.guardar_reporte_general),
-                                isValid = true,
-                                onFinish = {
-                                    scope.launch {
-                                        try {
-                                            val uri = withContext(Dispatchers.IO) {
-                                                createGeneralRendimientoPdf(
-                                                    context = context,
-                                                    wheels = wheels,
-                                                    reports = reports,
-                                                    tires = tires
-                                                )
-                                            }
-                                            onExportPdf(uri)
-                                        } catch (e: Exception) {
-                                            e.printStackTrace()
-                                            onExportPdf(null)
-                                            Toast.makeText(
-                                                context,
-                                                stringResource,
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp)
-                                    .height(52.dp)
-                            )
-                        }
-                    }
-                }
-            ) { innerPadding ->
-                Column(
+    // El Scaffold envuelve todos los estados: sin él, carga y error quedaban sin barra superior
+    // ni fondo (la "pantalla azul") y no había cómo regresar.
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            SimpleTopBar(
+                title = stringResource(R.string.reporte_rendimiento),
+                onBack = onBack,
+                showBackButton = true,
+                subTitle = ""
+            )
+        },
+        bottomBar = {
+            if (loadState is LoadState.Success && wheels.isNotEmpty()) {
+                Surface(
                     modifier = Modifier
-                        .padding(innerPadding)
-                        .fillMaxSize()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                        .fillMaxWidth()
+                        .navigationBarsPadding(),
+                    tonalElevation = 2.dp
                 ) {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.seleccione_llanta),
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-
-                        Text(
-                            text = stringResource(R.string.llantas_disponibles, wheels.size),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    if (isOffline) {
-                        RequiresInternetNotice(message = stringResource(R.string.reportes_requiere_internet))
-                    }
-
-                    if (wheels.isEmpty()) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.no_llantas_disponibles),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    } else {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            items(wheels) { wheel ->
-                                WheelButton(
-                                    wheel = wheel,
-                                    onClick = {
-                                        onWheelSelected(wheel.idTire)
+                    CompleteFormButton(
+                        text = stringResource(R.string.guardar_reporte_general),
+                        isValid = true,
+                        onFinish = {
+                            scope.launch {
+                                try {
+                                    val uri = withContext(Dispatchers.IO) {
+                                        createGeneralRendimientoPdf(
+                                            context = context,
+                                            wheels = wheels,
+                                            reports = reports,
+                                            tires = tires
+                                        )
                                     }
-                                )
+                                    onExportPdf(uri)
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
+                                    onExportPdf(null)
+                                    Toast.makeText(
+                                        context,
+                                        stringResource,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
                             }
-                        }
-                    }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                            .height(52.dp)
+                    )
                 }
             }
         }
+    ) { innerPadding ->
+        val contentModifier = Modifier
+            .padding(innerPadding)
+            .fillMaxSize()
+            .padding(16.dp)
 
-        is LoadState.Error -> {
-            ErrorView {
-                onLoadData()
+        when (loadState) {
+            is LoadState.Success -> RendimientoWheelList(
+                wheels = wheels,
+                isOffline = isOffline,
+                onWheelSelected = onWheelSelected,
+                modifier = contentModifier
+            )
+
+            is LoadState.Error -> Column(
+                modifier = contentModifier,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Sin red y sin un reporte descargado antes no hay nada que mostrar.
+                if (isOffline) {
+                    RequiresInternetNotice(message = stringResource(R.string.reportes_sin_descarga_offline))
+                }
+                ErrorView(showRetryButton = true, onRetry = onLoadData)
+            }
+
+            // Indicador en la pantalla, no en un diálogo: así el regreso sigue disponible
+            // mientras la petición espera a la red.
+            else -> Box(modifier = contentModifier, contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
             }
         }
+    }
+}
 
-        else -> Unit
+@Composable
+private fun RendimientoWheelList(
+    wheels: List<AssemblyTire>,
+    isOffline: Boolean,
+    onWheelSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.seleccione_llanta),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                text = stringResource(R.string.llantas_disponibles, wheels.size),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        if (isOffline) {
+            RequiresInternetNotice(message = stringResource(R.string.reportes_requiere_internet))
+        }
+
+        if (wheels.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = stringResource(R.string.no_llantas_disponibles),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(wheels) { wheel ->
+                    WheelButton(wheel = wheel, onClick = { onWheelSelected(wheel.idTire) })
+                }
+            }
+        }
     }
 }
 

@@ -873,6 +873,7 @@
     <string name="sin_internet_home">No internet connection. Showing the last saved information.</string>
     <string name="alertas_requiere_internet">No connection: showing the most recent saved alerts. Connect to the internet to see more results or apply filters.</string>
     <string name="reportes_requiere_internet">No connection: showing the last downloaded report. Connect to the internet to see updated information.</string>
+    <string name="reportes_sin_descarga_offline">No connection: this report hasn\'t been downloaded yet. Connect to the internet to view it.</string>
     <string name="foro_sin_internet">No internet connection. Connect to a network to view the forum.</string>
     <string name="requiere_internet_badge">Requires internet</string>
 
