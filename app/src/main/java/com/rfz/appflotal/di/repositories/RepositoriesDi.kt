@@ -14,6 +14,8 @@ import com.rfz.appflotal.data.repository.fueling.FuelingRepository
 import com.rfz.appflotal.data.repository.fueling.FuelingRepositoryImpl
 import com.rfz.appflotal.data.repository.fueling.ReporteCargasRepository
 import com.rfz.appflotal.data.repository.fueling.ReporteCargasRepositoryImpl
+import com.rfz.appflotal.data.repository.report.DescargaReportesMensualesRepository
+import com.rfz.appflotal.data.repository.report.DescargaReportesMensualesRepositoryImpl
 import com.rfz.appflotal.data.repository.repair.RepairRepository
 import com.rfz.appflotal.data.repository.repair.RepairRepositoryImpl
 import com.rfz.appflotal.data.repository.tire.TireRepository
@@ -77,6 +79,12 @@ abstract class DiRepository {
     @Binds
     @Singleton
     abstract fun bindReporteCargasRepository(impl: ReporteCargasRepositoryImpl): ReporteCargasRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDescargaReportesMensualesRepository(
+        impl: DescargaReportesMensualesRepositoryImpl
+    ): DescargaReportesMensualesRepository
 
     @Binds
     @Singleton

@@ -2,28 +2,36 @@ package com.rfz.appflotal.presentation.ui.reportes.ui.cargas
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rfz.appflotal.R
@@ -118,7 +126,21 @@ fun ReporteCargasContent(
         topBar = {
             SimpleTopBar(title = stringResource(R.string.reporte_cargas_titulo), onBack = onBack)
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        // Fijo abajo: con los filtros abiertos la acción principal no debe quedar fuera de vista.
+        bottomBar = {
+            Surface(shadowElevation = 8.dp, color = MaterialTheme.colorScheme.surface) {
+                BotonGenerarReporte(
+                    generando = generando,
+                    habilitado = uiState.puedeGenerar,
+                    onClick = onGenerar,
+                    modifier = Modifier.padding(
+                        horizontal = Dimens.ScreenHorizontalPadding,
+                        vertical = Dimens.PaddingMedium - Dimens.PaddingExtraSmall
+                    )
+                )
+            }
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -132,22 +154,23 @@ fun ReporteCargasContent(
                 RequiresInternetNotice(message = stringResource(R.string.reporte_cargas_requiere_internet))
             }
 
-            SeccionReporte(titulo = stringResource(R.string.reporte_cargas_periodo)) {
-                SelectorAnio(
-                    anios = uiState.anios,
-                    seleccionado = uiState.anioSeleccionado,
-                    habilitado = !generando,
-                    onSeleccionar = onSeleccionarAnio
-                )
-                SelectorMes(
-                    meses = uiState.meses,
-                    seleccionado = uiState.mesSeleccionado,
-                    habilitado = !generando,
-                    onSeleccionar = onSeleccionarMes
-                )
-            }
-
-            SeccionReporte(titulo = stringResource(R.string.reporte_cargas_combustible)) {
+            SeccionReporte(titulo = stringResource(R.string.filtros)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.PaddingSmall)) {
+                    SelectorAnio(
+                        anios = uiState.anios,
+                        seleccionado = uiState.anioSeleccionado,
+                        habilitado = !generando,
+                        onSeleccionar = onSeleccionarAnio,
+                        modifier = Modifier.weight(0.4f)
+                    )
+                    SelectorMes(
+                        meses = uiState.meses,
+                        seleccionado = uiState.mesSeleccionado,
+                        habilitado = !generando,
+                        onSeleccionar = onSeleccionarMes,
+                        modifier = Modifier.weight(0.6f)
+                    )
+                }
                 SelectorCombustible(
                     combustibles = uiState.combustibles,
                     seleccionadoId = uiState.combustibleSeleccionadoId,
@@ -157,27 +180,8 @@ fun ReporteCargasContent(
                     onSeleccionar = onSeleccionarCombustible,
                     onReintentar = onReintentarCombustibles
                 )
+                uiState.rango?.let { rango -> TextoRango(rango) }
             }
-
-            uiState.rango?.let { rango ->
-                Text(
-                    text = stringResource(
-                        R.string.reporte_cargas_rango,
-                        rango.inicio.format(FORMATO_FECHA),
-                        rango.fin.format(FORMATO_FECHA)
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-
-            BotonGenerarReporte(
-                generando = generando,
-                habilitado = uiState.puedeGenerar,
-                onClick = onGenerar
-            )
 
             when (val estado = uiState.estado) {
                 is EstadoReporteCargas.Listo -> TarjetaReporteListo(
@@ -191,6 +195,28 @@ fun ReporteCargasContent(
                 EstadoReporteCargas.Inactivo, EstadoReporteCargas.Generando -> Unit
             }
         }
+    }
+}
+
+@Composable
+private fun TextoRango(rango: RangoReporte) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = Icons.Default.DateRange,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(Dimens.PaddingSmall))
+        Text(
+            text = stringResource(
+                R.string.reporte_cargas_rango,
+                rango.inicio.format(FORMATO_FECHA),
+                rango.fin.format(FORMATO_FECHA)
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

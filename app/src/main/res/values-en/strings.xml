@@ -1096,6 +1096,25 @@
     <string name="reporte_cargas_error_servidor">The report could not be generated.</string>
     <string name="reporte_cargas_error_periodo">That period cannot be queried.</string>
     <string name="reporte_cargas_sin_visor">No app available to open PDF files.</string>
+    <string name="reporte_mensual_mes_anterior">Previous month</string>
+    <string name="reporte_mensual_mes_siguiente">Next month</string>
+    <string name="reporte_mensual_elegir_mes">Choose month</string>
+    <string name="reporte_mensual_sin_meses">There are no months with fuel loads yet.</string>
+    <string name="reporte_mensual_descargar">Download report</string>
+    <string name="reporte_mensual_descargar_pdf">Download PDF</string>
+    <string name="reporte_mensual_generando">Generating…</string>
+    <string name="reporte_mensual_mes_seleccionado_detalle">Only the month you are viewing</string>
+    <string name="reporte_mensual_todos_los_meses">All months</string>
+    <string name="reporte_mensual_guardado">Report saved to Downloads</string>
+    <string name="reporte_mensual_error_guardar">The report could not be saved. Try again.</string>
+    <string name="reporte_mensual_pdf_titulo_consumo">Fuel consumption report</string>
+    <string name="reporte_mensual_pdf_titulo_emisiones">CO2 emissions report</string>
+    <string name="reporte_mensual_pdf_meses">Months</string>
+    <string name="reporte_mensual_pdf_datos_al">Data as of</string>
+    <plurals name="reporte_mensual_meses_con_datos">
+        <item quantity="one">%d month with data</item>
+        <item quantity="other">%d months with data</item>
+    </plurals>
     <string name="reporte_cargas_pdf_titulo">FUELING REPORT</string>
     <string name="reporte_cargas_pdf_generado">Generated</string>
     <string name="reporte_cargas_pdf_total_cargas">Fuelings</string>

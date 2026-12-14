@@ -1085,6 +1085,25 @@
     <string name="reporte_cargas_error_servidor">No se pudo generar el reporte.</string>
     <string name="reporte_cargas_error_periodo">Ese periodo no se puede consultar.</string>
     <string name="reporte_cargas_sin_visor">No hay una app para abrir archivos PDF.</string>
+    <string name="reporte_mensual_mes_anterior">Mes anterior</string>
+    <string name="reporte_mensual_mes_siguiente">Mes siguiente</string>
+    <string name="reporte_mensual_elegir_mes">Elegir mes</string>
+    <string name="reporte_mensual_sin_meses">Aún no hay meses con cargas registradas.</string>
+    <string name="reporte_mensual_descargar">Descargar reporte</string>
+    <string name="reporte_mensual_descargar_pdf">Descargar PDF</string>
+    <string name="reporte_mensual_generando">Generando…</string>
+    <string name="reporte_mensual_mes_seleccionado_detalle">Solo el mes que estás viendo</string>
+    <string name="reporte_mensual_todos_los_meses">Todos los meses</string>
+    <string name="reporte_mensual_guardado">Reporte guardado en Descargas</string>
+    <string name="reporte_mensual_error_guardar">No se pudo guardar el reporte. Intenta de nuevo.</string>
+    <string name="reporte_mensual_pdf_titulo_consumo">Reporte de consumo de combustible</string>
+    <string name="reporte_mensual_pdf_titulo_emisiones">Reporte de emisiones de CO2</string>
+    <string name="reporte_mensual_pdf_meses">Meses</string>
+    <string name="reporte_mensual_pdf_datos_al">Datos al</string>
+    <plurals name="reporte_mensual_meses_con_datos">
+        <item quantity="one">%d mes con datos</item>
+        <item quantity="other">%d meses con datos</item>
+    </plurals>
     <string name="reporte_cargas_pdf_titulo">REPORTE DE CARGAS DE COMBUSTIBLE</string>
     <string name="reporte_cargas_pdf_generado">Generado</string>
     <string name="reporte_cargas_pdf_total_cargas">Cargas</string>

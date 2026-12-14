@@ -4,8 +4,6 @@ import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,13 +11,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.EventBusy
+import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -29,14 +27,13 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -90,14 +88,23 @@ fun SeccionReporte(
     }
 }
 
+/**
+ * Campo de solo lectura con menú: base de los tres filtros. [clave] null es una opción válida
+ * ("Todo el año", "Todos"), por eso las opciones van como pares y no como índices.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SelectorAnio(
-    anios: List<Int>,
-    seleccionado: Int,
+private fun <K> CampoDesplegable(
+    etiqueta: String,
+    valor: String,
+    opciones: List<Pair<K, String>>,
     habilitado: Boolean,
-    onSeleccionar: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    onSeleccionar: (K) -> Unit,
+    modifier: Modifier = Modifier,
+    iconoInicial: ImageVector? = null,
+    iconoFinal: (@Composable () -> Unit)? = null,
+    textoAyuda: String? = null,
+    conError: Boolean = false
 ) {
     var expandido by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(
@@ -106,31 +113,55 @@ fun SelectorAnio(
         modifier = modifier
     ) {
         OutlinedTextField(
-            value = seleccionado.toString(),
+            value = valor,
             onValueChange = {},
             readOnly = true,
+            singleLine = true,
             enabled = habilitado,
-            label = { Text(stringResource(R.string.reporte_cargas_anio)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expandido) },
+            isError = conError,
+            label = { Text(etiqueta) },
+            leadingIcon = iconoInicial?.let { { Icon(it, contentDescription = null) } },
+            trailingIcon = iconoFinal ?: { ExposedDropdownMenuDefaults.TrailingIcon(expandido) },
+            supportingText = textoAyuda?.let { { Text(it) } },
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier
                 .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth()
         )
         ExposedDropdownMenu(expanded = expandido, onDismissRequest = { expandido = false }) {
-            anios.forEach { anio ->
+            opciones.forEach { (clave, texto) ->
                 DropdownMenuItem(
-                    text = { Text(anio.toString()) },
+                    text = { Text(texto) },
                     onClick = {
-                        onSeleccionar(anio)
+                        onSeleccionar(clave)
                         expandido = false
-                    }
+                    },
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
                 )
             }
         }
     }
 }
 
+@Composable
+fun SelectorAnio(
+    anios: List<Int>,
+    seleccionado: Int,
+    habilitado: Boolean,
+    onSeleccionar: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    CampoDesplegable(
+        etiqueta = stringResource(R.string.reporte_cargas_anio),
+        valor = seleccionado.toString(),
+        opciones = anios.map { it to it.toString() },
+        habilitado = habilitado,
+        onSeleccionar = onSeleccionar,
+        modifier = modifier
+    )
+}
+
+/** En el año en curso solo llegan los meses que ya empezaron. */
 @Composable
 fun SelectorMes(
     meses: List<Int>,
@@ -139,27 +170,18 @@ fun SelectorMes(
     onSeleccionar: (Int?) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(Dimens.PaddingSmall)) {
-        item {
-            FilterChip(
-                selected = seleccionado == null,
-                onClick = { onSeleccionar(null) },
-                enabled = habilitado,
-                label = { Text(stringResource(R.string.reporte_cargas_todo_el_anio)) }
-            )
-        }
-        items(meses) { mes ->
-            FilterChip(
-                selected = seleccionado == mes,
-                onClick = { onSeleccionar(mes) },
-                enabled = habilitado,
-                label = { Text(nombreCortoMes(mes)) }
-            )
-        }
-    }
+    val todoElAnio = stringResource(R.string.reporte_cargas_todo_el_anio)
+    CampoDesplegable(
+        etiqueta = stringResource(R.string.mes),
+        valor = seleccionado?.let(::nombreMes) ?: todoElAnio,
+        opciones = listOf<Pair<Int?, String>>(null to todoElAnio) + meses.map { it to nombreMes(it) },
+        habilitado = habilitado,
+        onSeleccionar = onSeleccionar,
+        modifier = modifier
+    )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Si el catálogo falla, "Todos" sigue disponible: el reporte no depende del filtro. */
 @Composable
 fun SelectorCombustible(
     combustibles: List<FuelTypeItem>,
@@ -171,43 +193,34 @@ fun SelectorCombustible(
     onReintentar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.PaddingSmall)) {
-            FilterChip(
-                selected = seleccionadoId == null,
-                onClick = { onSeleccionar(null) },
-                enabled = habilitado,
-                label = { Text(stringResource(R.string.todos)) }
-            )
-            combustibles.forEach { combustible ->
-                FilterChip(
-                    selected = seleccionadoId == combustible.id,
-                    onClick = { onSeleccionar(combustible.id) },
-                    enabled = habilitado,
-                    label = { Text(combustible.description) }
-                )
-            }
-            if (cargando) {
-                CircularProgressIndicator(
-                    modifier = Modifier
-                        .padding(Dimens.PaddingSmall)
-                        .size(20.dp),
-                    strokeWidth = 2.dp
-                )
+    val todos = stringResource(R.string.todos)
+    val iconoFinal: (@Composable () -> Unit)? = when {
+        cargando -> {
+            { CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp) }
+        }
+
+        fallaron -> {
+            {
+                IconButton(onClick = onReintentar) {
+                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.reintentar))
+                }
             }
         }
-        if (fallaron) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.fue_error_catalogo),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f)
-                )
-                TextButton(onClick = onReintentar) { Text(stringResource(R.string.reintentar)) }
-            }
-        }
+
+        else -> null
     }
+    CampoDesplegable(
+        etiqueta = stringResource(R.string.reporte_cargas_combustible),
+        valor = combustibles.firstOrNull { it.id == seleccionadoId }?.description ?: todos,
+        opciones = listOf<Pair<Int?, String>>(null to todos) + combustibles.map { it.id to it.description },
+        habilitado = habilitado && !cargando,
+        onSeleccionar = onSeleccionar,
+        modifier = modifier,
+        iconoInicial = Icons.Default.LocalGasStation,
+        iconoFinal = iconoFinal,
+        textoAyuda = if (fallaron) stringResource(R.string.fue_error_catalogo) else null,
+        conError = fallaron
+    )
 }
 
 @Composable
@@ -330,7 +343,6 @@ fun TarjetaSinRegistros(modifier: Modifier = Modifier) {
     }
 }
 
-private fun nombreCortoMes(mes: Int): String =
-    Month.of(mes).getDisplayName(TextStyle.SHORT, Locale.getDefault())
-        .removeSuffix(".")
+private fun nombreMes(mes: Int): String =
+    Month.of(mes).getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
         .replaceFirstChar { it.titlecase(Locale.getDefault()) }
