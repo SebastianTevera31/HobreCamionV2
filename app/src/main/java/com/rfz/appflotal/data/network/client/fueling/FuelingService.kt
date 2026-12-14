@@ -1,6 +1,7 @@
 package com.rfz.appflotal.data.network.client.fueling
 
 import com.rfz.appflotal.data.model.fueling.FuelingHistoryResponse
+import com.rfz.appflotal.data.model.fueling.FuelingRecordDto
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.GET
@@ -39,4 +40,16 @@ interface FuelingService {
         @Query("start") start: Int = 1,
         @Query("pageSize") pageSize: Int = 10
     ): Response<FuelingHistoryResponse>
+
+    /**
+     * Pese al nombre, devuelve las cargas en JSON (sin paginar) y la app arma el PDF.
+     * Sin fechas el servidor devuelve todo el historial: por eso aquí son obligatorias.
+     */
+    @GET("api/Vehicle/getFuelingHistoryPDF")
+    suspend fun getFuelingHistoryPdf(
+        @Header("Authorization") token: String,
+        @Query("fecha_i") fechaInicio: String,
+        @Query("fecha_f") fechaFin: String,
+        @Query("tipoCombustible") tipoCombustible: Int? = null
+    ): Response<List<FuelingRecordDto>>
 }

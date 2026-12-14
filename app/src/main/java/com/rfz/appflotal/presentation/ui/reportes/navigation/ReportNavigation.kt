@@ -13,6 +13,7 @@ import androidx.navigation.navigation
 import com.rfz.appflotal.presentation.ui.reportes.ui.MenuReportesView
 import com.rfz.appflotal.presentation.ui.reportes.ui.co2.CO2ReportViewModel
 import com.rfz.appflotal.presentation.ui.reportes.ui.co2.Co2EmissionReportRoute
+import com.rfz.appflotal.presentation.ui.reportes.ui.cargas.ReporteCargasRoute
 import com.rfz.appflotal.presentation.ui.reportes.ui.cpk.CpkReportViewModel
 import com.rfz.appflotal.presentation.ui.reportes.ui.cpk.MenuRendimientoScreen
 import com.rfz.appflotal.presentation.ui.reportes.ui.cpk.RendimientoRuedaScreen
@@ -131,6 +132,10 @@ fun NavGraphBuilder.reportGraph(
                     navController.popBackStackSafely()
                 }
             )
+        }
+
+        composable<ReporteCargas> {
+            ReporteCargasRoute(onBack = { navController.popBackStackSafely() })
         }
     }
 }

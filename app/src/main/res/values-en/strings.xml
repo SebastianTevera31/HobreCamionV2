@@ -1075,6 +1075,37 @@
     <string name="fue_error_cargar">The fueling history could not be loaded.</string>
     <string name="fue_error_catalogo">The fuel catalog could not be loaded.</string>
     <string name="fue_requiere_internet">Offline: connect to view or add fuelings.</string>
+
+    <!-- Fueling history PDF report -->
+    <string name="reporte_cargas_titulo">Fueling History</string>
+    <string name="reporte_cargas_periodo">Period</string>
+    <string name="reporte_cargas_anio">Year</string>
+    <string name="reporte_cargas_todo_el_anio">Whole year</string>
+    <string name="reporte_cargas_combustible">Fuel</string>
+    <string name="reporte_cargas_rango">From %1$s to %2$s</string>
+    <string name="reporte_cargas_generar">Generate report</string>
+    <string name="reporte_cargas_generando">Generating…</string>
+    <string name="reporte_cargas_listo">Report ready</string>
+    <string name="reporte_cargas_detalle">%1$s · generated at %2$s</string>
+    <string name="reporte_cargas_abrir">Open</string>
+    <string name="reporte_cargas_compartir">Share</string>
+    <string name="reporte_cargas_sin_registros">No fuelings recorded in this period</string>
+    <string name="reporte_cargas_sin_registros_sugerencia">Try another year, month or fuel type.</string>
+    <string name="reporte_cargas_requiere_internet">This report requires internet. Connect to generate it.</string>
+    <string name="reporte_cargas_error_red">No connection. Check your internet and try again.</string>
+    <string name="reporte_cargas_error_servidor">The report could not be generated.</string>
+    <string name="reporte_cargas_error_periodo">That period cannot be queried.</string>
+    <string name="reporte_cargas_sin_visor">No app available to open PDF files.</string>
+    <string name="reporte_cargas_pdf_titulo">FUELING REPORT</string>
+    <string name="reporte_cargas_pdf_generado">Generated</string>
+    <string name="reporte_cargas_pdf_total_cargas">Fuelings</string>
+    <string name="reporte_cargas_pdf_monto_total">Total amount</string>
+    <string name="reporte_cargas_pdf_cantidad_total">Total quantity</string>
+    <string name="reporte_cargas_pdf_vehiculo">Vehicle</string>
+    <string name="reporte_cargas_pdf_tanque">Tank</string>
+    <string name="reporte_cargas_pdf_ubicacion">Location</string>
+    <string name="reporte_cargas_pdf_pagina">Page %1$d of %2$d</string>
+
     <string name="monitor_aviso_alerta">Alert on %1$s · %2$s</string>
     <string name="monitor_aviso_alerta_mas">Alert on %1$s · %2$s · and %3$d more</string>
     <string name="monitor_ver_alerta">View</string>

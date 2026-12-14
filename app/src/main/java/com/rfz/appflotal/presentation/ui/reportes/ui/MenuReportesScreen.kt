@@ -43,6 +43,7 @@ import com.rfz.appflotal.presentation.ui.home.utils.secondaryColor
 import com.rfz.appflotal.presentation.ui.reportes.navigation.CO2Emissions
 import com.rfz.appflotal.presentation.ui.reportes.navigation.CpkReport
 import com.rfz.appflotal.presentation.ui.reportes.navigation.FuelConsumption
+import com.rfz.appflotal.presentation.ui.reportes.navigation.ReporteCargas
 import com.rfz.appflotal.presentation.ui.reportes.viewmodel.MenuReportsViewModel
 import com.rfz.appflotal.presentation.ui.utils.LoadState
 
@@ -159,8 +160,7 @@ fun MenuReportesView(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ElegantMenuCard(
                     title = stringResource(R.string.emisiones_co2),
@@ -169,7 +169,16 @@ fun MenuReportesView(
                     primaryColor = primaryColor,
                     secondaryColor = secondaryColor,
                     cardBackground = cardBackground,
-                    modifier = Modifier.width(175.dp)
+                    modifier = Modifier.weight(1f)
+                )
+                ElegantMenuCard(
+                    title = stringResource(R.string.reporte_cargas_titulo),
+                    iconRes = R.drawable.ic_reporte_cargas,
+                    onClick = { onNavigate(ReporteCargas) },
+                    primaryColor = primaryColor,
+                    secondaryColor = secondaryColor,
+                    cardBackground = cardBackground,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }

@@ -1064,6 +1064,37 @@
     <string name="fue_error_cargar">No se pudo cargar el historial de cargas.</string>
     <string name="fue_error_catalogo">No se pudo cargar el catálogo de combustibles.</string>
     <string name="fue_requiere_internet">Sin conexión: conéctate para consultar o registrar cargas.</string>
+
+    <!-- Reporte PDF de historial de cargas -->
+    <string name="reporte_cargas_titulo">Historial de cargas</string>
+    <string name="reporte_cargas_periodo">Periodo</string>
+    <string name="reporte_cargas_anio">Año</string>
+    <string name="reporte_cargas_todo_el_anio">Todo el año</string>
+    <string name="reporte_cargas_combustible">Combustible</string>
+    <string name="reporte_cargas_rango">Del %1$s al %2$s</string>
+    <string name="reporte_cargas_generar">Generar reporte</string>
+    <string name="reporte_cargas_generando">Generando…</string>
+    <string name="reporte_cargas_listo">Reporte listo</string>
+    <string name="reporte_cargas_detalle">%1$s · generado a las %2$s</string>
+    <string name="reporte_cargas_abrir">Abrir</string>
+    <string name="reporte_cargas_compartir">Compartir</string>
+    <string name="reporte_cargas_sin_registros">Sin cargas registradas en este periodo</string>
+    <string name="reporte_cargas_sin_registros_sugerencia">Prueba con otro año, mes o combustible.</string>
+    <string name="reporte_cargas_requiere_internet">Este reporte requiere internet. Conéctate para generarlo.</string>
+    <string name="reporte_cargas_error_red">Sin conexión. Revisa tu internet e inténtalo de nuevo.</string>
+    <string name="reporte_cargas_error_servidor">No se pudo generar el reporte.</string>
+    <string name="reporte_cargas_error_periodo">Ese periodo no se puede consultar.</string>
+    <string name="reporte_cargas_sin_visor">No hay una app para abrir archivos PDF.</string>
+    <string name="reporte_cargas_pdf_titulo">REPORTE DE CARGAS DE COMBUSTIBLE</string>
+    <string name="reporte_cargas_pdf_generado">Generado</string>
+    <string name="reporte_cargas_pdf_total_cargas">Cargas</string>
+    <string name="reporte_cargas_pdf_monto_total">Monto total</string>
+    <string name="reporte_cargas_pdf_cantidad_total">Cantidad total</string>
+    <string name="reporte_cargas_pdf_vehiculo">Vehículo</string>
+    <string name="reporte_cargas_pdf_tanque">Tanque</string>
+    <string name="reporte_cargas_pdf_ubicacion">Ubicación</string>
+    <string name="reporte_cargas_pdf_pagina">Página %1$d de %2$d</string>
+
     <string name="monitor_aviso_alerta">Alerta en %1$s · %2$s</string>
     <string name="monitor_aviso_alerta_mas">Alerta en %1$s · %2$s · y %3$d más</string>
     <string name="monitor_ver_alerta">Ver</string>

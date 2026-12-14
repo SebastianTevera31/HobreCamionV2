@@ -9,6 +9,7 @@ import com.rfz.appflotal.data.network.client.fueling.FuelingService
 import com.rfz.appflotal.data.network.multipart.ImagePartFactory
 import com.rfz.appflotal.data.network.networkRequestHelper
 import com.rfz.appflotal.data.network.service.DataError
+import com.rfz.appflotal.data.model.fueling.FuelingRecordDto
 import javax.inject.Inject
 
 private const val TAG = "RemoteFuelingDataSource"
@@ -62,6 +63,21 @@ class RemoteFuelingDataSource @Inject constructor(
             fuelType = fuelType,
             start = page,
             pageSize = pageSize
+        )
+    }
+
+    /** Todas las cargas del periodo, sin paginar; alimentan el PDF del reporte. */
+    suspend fun getCargasParaReporte(
+        token: String,
+        fechaInicio: String,
+        fechaFin: String,
+        tipoCombustible: Int?
+    ): Result<List<FuelingRecordDto>> = networkRequestHelper {
+        fuelingService.getFuelingHistoryPdf(
+            token = "Bearer $token",
+            fechaInicio = fechaInicio,
+            fechaFin = fechaFin,
+            tipoCombustible = tipoCombustible
         )
     }
 }

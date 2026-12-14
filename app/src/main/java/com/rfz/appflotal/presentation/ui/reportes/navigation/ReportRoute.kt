@@ -19,3 +19,6 @@ object FuelConsumption
 
 @Serializable
 object CO2Emissions
+
+@Serializable
+object ReporteCargas
